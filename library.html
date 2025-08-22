@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Library Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #2d3748; }
+        ::-webkit-scrollbar-thumb { background: #718096; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+        .modal-enter { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .card {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-8 bg-black/60 p-6 rounded-lg shadow-lg">
+            <h1 class="text-5xl font-bold text-white tracking-wide">Advanced Library Management</h1>
+            <p class="text-gray-300 mt-2 text-lg">Manage books, students, and borrowing history.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 flex flex-col gap-8">
+                <!-- Add/Edit Book Form -->
+                <div class="card p-6 rounded-lg shadow-xl">
+                    <h2 id="form-title" class="text-2xl font-semibold mb-4 text-white">Add a New Book</h2>
+                    <form id="book-form" class="space-y-4">
+                        <input type="hidden" id="book-id">
+                        <div>
+                            <label for="title" class="block text-sm font-medium text-gray-300">Title</label>
+                            <input type="text" id="title" class="mt-1 block w-full px-3 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white focus:outline-none focus:ring-teal-500 focus:border-teal-500" required>
+                        </div>
+                        <div>
+                            <label for="author" class="block text-sm font-medium text-gray-300">Author</label>
+                            <input type="text" id="author" class="mt-1 block w-full px-3 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white focus:outline-none focus:ring-teal-500 focus:border-teal-500" required>
+                        </div>
+                        <div>
+                            <label for="isbn" class="block text-sm font-medium text-gray-300">ISBN</label>
+                            <input type="text" id="isbn" class="mt-1 block w-full px-3 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white focus:outline-none focus:ring-teal-500 focus:border-teal-500" required>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button type="submit" id="submit-btn" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-teal-500">Add Book</button>
+                            <button type="button" id="cancel-edit-btn" class="w-full hidden justify-center py-2 px-4 border border-gray-500 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-gray-700 hover:bg-gray-600">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Student Management -->
+                <div class="card p-6 rounded-lg shadow-xl">
+                    <h2 class="text-2xl font-semibold mb-4 text-white">Manage Students</h2>
+                    <form id="student-form" class="flex gap-2 mb-4">
+                        <input type="text" id="student-name" class="block w-full px-3 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white" placeholder="Student Name" required>
+                        <input type="text" id="new-student-id" class="block w-1/2 px-3 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white" placeholder="Student ID" required>
+                        <button type="submit" class="py-2 px-4 text-white bg-teal-600 hover:bg-teal-700 rounded-md text-sm">Add</button>
+                    </form>
+                    <div id="student-list" class="space-y-2 text-sm max-h-40 overflow-y-auto pr-2">
+                        <!-- Student list will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="lg:col-span-2 flex flex-col gap-8">
+                <!-- Book List and Search -->
+                <div class="card p-6 rounded-lg shadow-xl">
+                    <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-white mb-4 sm:mb-0">My Library</h2>
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" id="search" class="w-full pl-10 pr-4 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white" placeholder="Search by title or author...">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="book-list" class="mt-4 space-y-3 max-h-[45vh] overflow-y-auto pr-2"></div>
+                    <div id="no-books-message" class="text-center py-10 text-gray-400 hidden">
+                        <p>Your library is empty. Add a book to get started!</p>
+                    </div>
+                </div>
+                <!-- Borrowing History -->
+                <div class="card p-6 rounded-lg shadow-xl">
+                    <h2 class="text-2xl font-semibold text-white mb-4">Borrowing History (Last 14 Days)</h2>
+                    <div id="history-list" class="space-y-2 text-sm max-h-40 overflow-y-auto pr-2"></div>
+                    <div id="no-history-message" class="text-center py-5 text-gray-400 hidden">
+                        <p>No borrowing history in the last 14 days.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="notification-modal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 hidden modal-enter">
+        <div class="card p-6 rounded-lg shadow-xl w-full max-w-sm text-center">
+            <p id="notification-message" class="text-lg text-white"></p>
+            <button id="notification-close-btn" class="mt-4 w-full py-2 px-4 rounded-md text-sm font-medium text-white bg-teal-600 hover:bg-teal-700">OK</button>
+        </div>
+    </div>
+    <div id="borrow-modal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 hidden modal-enter">
+        <div class="card p-6 rounded-lg shadow-xl w-full max-w-sm">
+            <h3 class="text-lg font-medium leading-6 text-white mb-4">Borrow Book</h3>
+            <form id="borrow-form">
+                <div>
+                    <label for="student-id" class="block text-sm font-medium text-gray-300">Enter Student ID</label>
+                    <input type="text" id="student-id" class="mt-1 block w-full px-3 py-2 bg-gray-900/50 border border-gray-600 rounded-md shadow-sm text-white" required>
+                </div>
+                <div class="mt-4 flex justify-end space-x-2">
+                    <button type="button" id="borrow-cancel-btn" class="py-2 px-4 border border-gray-500 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-gray-700 hover:bg-gray-600">Cancel</button>
+                    <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700">Borrow</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDShM_jid-k1ct0qITKpZijwQ1j9kFxV1E",
+            authDomain: "library-management-2ddbf.firebaseapp.com",
+            projectId: "library-management-2ddbf",
+            storageBucket: "library-management-2ddbf.firebasestorage.app",
+            messagingSenderId: "1009084855908",
+            appId: "1:1009084855908:web:4834b7809f5e4075349171",
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- CONFIGURATION ---
+        const FINE_RATE_PER_DAY = 0.50;
+        const MAX_BORROWING_DAYS = 14;
+        const HISTORY_LIFESPAN_DAYS = 14;
+
+        // --- DOM REFERENCES ---
+        const bookForm = document.getElementById('book-form'), bookIdInput = document.getElementById('book-id'), titleInput = document.getElementById('title'), authorInput = document.getElementById('author'), isbnInput = document.getElementById('isbn'), bookList = document.getElementById('book-list'), searchInput = document.getElementById('search'), formTitle = document.getElementById('form-title'), submitBtn = document.getElementById('submit-btn'), cancelEditBtn = document.getElementById('cancel-edit-btn'), noBooksMessage = document.getElementById('no-books-message');
+        const studentForm = document.getElementById('student-form'), studentNameInput = document.getElementById('student-name'), newStudentIdInput = document.getElementById('new-student-id'), studentListDiv = document.getElementById('student-list');
+        const historyListDiv = document.getElementById('history-list'), noHistoryMessage = document.getElementById('no-history-message');
+        const notificationModal = document.getElementById('notification-modal'), notificationMessage = document.getElementById('notification-message'), notificationCloseBtn = document.getElementById('notification-close-btn');
+        const borrowModal = document.getElementById('borrow-modal'), borrowForm = document.getElementById('borrow-form'), studentIdInput = document.getElementById('student-id'), borrowCancelBtn = document.getElementById('borrow-cancel-btn');
+
+        // --- STATE MANAGEMENT (Now driven by Firestore) ---
+        let localBooks = [];
+        let localStudents = [];
+        let localHistory = [];
+        let editingBookId = null;
+        let bookToBorrowId = null;
+
+        // --- MODAL FUNCTIONS ---
+        const showNotification = (message) => { notificationMessage.innerHTML = message; notificationModal.classList.remove('hidden'); };
+        const hideNotification = () => notificationModal.classList.add('hidden');
+        const showBorrowModal = (bookId) => { bookToBorrowId = bookId; borrowModal.classList.remove('hidden'); studentIdInput.focus(); };
+        const hideBorrowModal = () => { borrowModal.classList.add('hidden'); borrowForm.reset(); bookToBorrowId = null; };
+
+        // --- RENDER FUNCTIONS ---
+        const renderStudents = () => {
+            studentListDiv.innerHTML = localStudents.map(student => `
+                <div class="flex justify-between items-center bg-gray-900/30 p-2 rounded">
+                    <div>
+                        <span class="font-medium text-gray-200">${student.name}</span>
+                        <span class="font-mono text-xs bg-gray-700 text-gray-200 px-1.5 py-0.5 rounded">${student.id}</span>
+                    </div>
+                    <button data-id="${student.docId}" class="delete-student-btn text-red-400 hover:text-red-300 font-bold text-xl px-2">&times;</button>
+                </div>
+            `).join('');
+        };
+
+        const renderHistory = () => {
+             if (localHistory.length === 0) {
+                noHistoryMessage.classList.remove('hidden');
+                historyListDiv.innerHTML = '';
+            } else {
+                noHistoryMessage.classList.add('hidden');
+                historyListDiv.innerHTML = [...localHistory].sort((a, b) => new Date(b.borrowDate) - new Date(a.borrowDate)).map(item => {
+                    const student = localStudents.find(s => s.id === item.studentId);
+                    const returnDateStr = item.returnDate ? new Date(item.returnDate).toLocaleDateString() : 'Not Returned';
+                    return `
+                        <div class="bg-gray-900/30 p-2 rounded text-gray-300">
+                            <p><strong class="text-white">${item.bookTitle}</strong> borrowed by ${student ? student.name : 'Unknown'}</p>
+                            <p class="text-xs text-gray-400">Borrowed: ${new Date(item.borrowDate).toLocaleDateString()} | Returned: ${returnDateStr}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+
+        const renderBooks = () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            bookList.innerHTML = '';
+            const filteredBooks = localBooks.filter(b => b.title.toLowerCase().includes(searchTerm) || b.author.toLowerCase().includes(searchTerm));
+
+            if (localBooks.length === 0) { noBooksMessage.classList.remove('hidden'); } 
+            else {
+                noBooksMessage.classList.add('hidden');
+                filteredBooks.forEach(book => {
+                    const isBorrowed = !book.isAvailable;
+                    let borrowedInfo = '';
+                    if (isBorrowed) {
+                        const borrower = localStudents.find(s => s.id === book.borrowedBy);
+                        const dueDate = new Date(book.borrowDate);
+                        dueDate.setDate(dueDate.getDate() + MAX_BORROWING_DAYS);
+                        const isOverdue = new Date() > dueDate;
+                        borrowedInfo = `<div class="mt-2 text-xs text-gray-400 border-t border-gray-600 pt-2">
+                            <p><strong class="text-gray-300">Borrowed by:</strong> ${borrower ? borrower.name : 'Unknown'} (${book.borrowedBy})</p>
+                            <p><strong class="text-gray-300">Due Date:</strong> <span class="${isOverdue ? 'text-red-400 font-bold' : ''}">${dueDate.toLocaleDateString()}</span></p>
+                        </div>`;
+                    }
+                    const bookElement = document.createElement('div');
+                    bookElement.className = `p-4 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm border ${isBorrowed ? 'bg-yellow-500/10 border-yellow-500/30' : 'bg-green-500/10 border-green-500/30'}`;
+                    bookElement.innerHTML = `<div class="flex-grow">
+                        <p class="font-bold text-lg text-white">${book.title}</p><p class="text-sm text-gray-300">by ${book.author}</p>
+                        <p class="text-xs text-gray-500 mt-1">ISBN: ${book.isbn}</p>${borrowedInfo}</div>
+                        <div class="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto">
+                        <button data-id="${book.docId}" class="toggle-status-btn w-1/2 sm:w-auto flex-grow sm:flex-grow-0 py-1 px-3 rounded-md text-sm font-medium ${!isBorrowed ? 'bg-green-500/20 text-green-300 hover:bg-green-500/30' : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'}">${!isBorrowed ? 'Borrow' : 'Return'}</button>
+                        <button data-id="${book.docId}" class="edit-btn py-1 px-3 rounded-md text-sm font-medium bg-blue-500/20 text-blue-300 hover:bg-blue-500/30">Edit</button>
+                        <button data-id="${book.docId}" class="delete-btn py-1 px-3 rounded-md text-sm font-medium bg-gray-700 text-gray-300 hover:bg-gray-600">Delete</button></div>`;
+                    bookList.appendChild(bookElement);
+                });
+            }
+        };
+
+        // --- FIRESTORE REAL-TIME LISTENERS ---
+        onSnapshot(collection(db, "books"), (snapshot) => {
+            localBooks = snapshot.docs.map(doc => ({ ...doc.data(), docId: doc.id }));
+            renderBooks();
+        });
+
+        onSnapshot(collection(db, "students"), (snapshot) => {
+            localStudents = snapshot.docs.map(doc => ({ ...doc.data(), docId: doc.id }));
+            renderStudents();
+            renderBooks(); // Re-render books to update borrower names
+        });
+        
+        const twoWeeksAgo = new Date();
+        twoWeeksAgo.setDate(twoWeeksAgo.getDate() - HISTORY_LIFESPAN_DAYS);
+        const historyQuery = query(collection(db, "borrowingHistory"), where("borrowDate", ">=", twoWeeksAgo.toISOString()));
+        onSnapshot(historyQuery, (snapshot) => {
+            localHistory = snapshot.docs.map(doc => ({ ...doc.data(), docId: doc.id }));
+            renderHistory();
+        });
+
+
+        // --- EVENT HANDLERS (with Firestore logic) ---
+        const handleBookFormSubmit = async (e) => {
+            e.preventDefault();
+            const title = titleInput.value.trim(), author = authorInput.value.trim(), isbn = isbnInput.value.trim();
+            if (!title || !author || !isbn) { showNotification('Please fill in all book fields.'); return; }
+            
+            const bookData = { title, author, isbn };
+
+            if (editingBookId) {
+                const bookRef = doc(db, "books", editingBookId);
+                await updateDoc(bookRef, bookData);
+                showNotification('Book updated!');
+            } else {
+                bookData.isAvailable = true;
+                bookData.borrowedBy = null;
+                bookData.borrowDate = null;
+                await addDoc(collection(db, "books"), bookData);
+                showNotification('Book added!');
+            }
+            bookForm.reset(); 
+            editingBookId = null;
+            formTitle.textContent = 'Add a New Book';
+            submitBtn.textContent = 'Add Book';
+            cancelEditBtn.classList.add('hidden');
+        };
+
+        const handleStudentFormSubmit = async (e) => {
+            e.preventDefault();
+            const name = studentNameInput.value.trim();
+            const id = newStudentIdInput.value.trim().toUpperCase();
+            if (!name || !id) { showNotification('Please provide both student name and ID.'); return; }
+            
+            const studentExists = localStudents.some(s => s.id === id);
+            if (studentExists) { showNotification('Student ID already exists.'); return; }
+
+            await addDoc(collection(db, "students"), { id, name });
+            studentForm.reset();
+        };
+
+        const handleStudentListClick = async (e) => {
+            if (e.target.classList.contains('delete-student-btn')) {
+                const studentDocId = e.target.dataset.id;
+                await deleteDoc(doc(db, "students", studentDocId));
+            }
+        };
+
+        const handleBookListClick = async (e) => {
+            const bookDocId = e.target.dataset.id;
+            if (!bookDocId) return;
+            const book = localBooks.find(b => b.docId === bookDocId);
+            if (!book) return;
+
+            if (e.target.classList.contains('delete-btn')) {
+                await deleteDoc(doc(db, "books", bookDocId));
+                showNotification('Book removed.');
+            } else if (e.target.classList.contains('edit-btn')) {
+                editingBookId = bookDocId; 
+                titleInput.value = book.title; 
+                authorInput.value = book.author; 
+                isbnInput.value = book.isbn;
+                formTitle.textContent = 'Edit Book'; 
+                submitBtn.textContent = 'Update Book'; 
+                cancelEditBtn.classList.remove('hidden'); 
+                titleInput.focus();
+            } else if (e.target.classList.contains('toggle-status-btn')) {
+                if (book.isAvailable) {
+                    showBorrowModal(bookDocId);
+                } else {
+                    const borrowDate = new Date(book.borrowDate);
+                    const daysBorrowed = Math.ceil((new Date() - borrowDate) / (1000 * 60 * 60 * 24));
+                    const overdueDays = Math.max(0, daysBorrowed - MAX_BORROWING_DAYS);
+                    const fine = overdueDays * FINE_RATE_PER_DAY;
+                    let returnMessage = `Book returned.`;
+                    if (fine > 0) { returnMessage += `<br>A fine of <strong class="text-yellow-400">$${fine.toFixed(2)}</strong> is due.`; }
+                    showNotification(returnMessage);
+
+                    // Find the active history item to update its return date
+                    const q = query(collection(db, "borrowingHistory"), where("bookDocId", "==", bookDocId), where("returnDate", "==", null));
+                    const querySnapshot = await getDocs(q);
+                    querySnapshot.forEach(async (historyDoc) => {
+                        await updateDoc(doc(db, "borrowingHistory", historyDoc.id), { returnDate: new Date().toISOString() });
+                    });
+
+                    await updateDoc(doc(db, "books", bookDocId), { isAvailable: true, borrowedBy: null, borrowDate: null });
+                }
+            }
+        };
+
+        const handleBorrowSubmit = async (e) => {
+            e.preventDefault();
+            const studentId = studentIdInput.value.trim().toUpperCase();
+            const student = localStudents.find(s => s.id === studentId);
+            const book = localBooks.find(b => b.docId === bookToBorrowId);
+            if (!student) { showNotification('Error: Student ID not authorized.'); return; }
+            if (!book) { showNotification('Error: Book not found.'); hideBorrowModal(); return; }
+
+            const borrowDate = new Date().toISOString();
+            
+            // Update book status
+            await updateDoc(doc(db, "books", bookToBorrowId), {
+                isAvailable: false,
+                borrowedBy: student.id,
+                borrowDate: borrowDate
+            });
+            
+            // Add to history
+            await addDoc(collection(db, "borrowingHistory"), {
+                bookDocId: bookToBorrowId,
+                bookTitle: book.title,
+                studentId: student.id,
+                borrowDate: borrowDate,
+                returnDate: null
+            });
+
+            hideBorrowModal();
+            showNotification(`"${book.title}" borrowed by ${student.name}.`);
+        };
+
+        // --- INITIALIZATION ---
+        bookForm.addEventListener('submit', handleBookFormSubmit);
+        studentForm.addEventListener('submit', handleStudentFormSubmit);
+        studentListDiv.addEventListener('click', handleStudentListClick);
+        bookList.addEventListener('click', handleBookListClick);
+        searchInput.addEventListener('input', renderBooks);
+        cancelEditBtn.addEventListener('click', () => { 
+            bookForm.reset(); 
+            editingBookId = null; 
+            formTitle.textContent = 'Add a New Book';
+            submitBtn.textContent = 'Add Book';
+            cancelEditBtn.classList.add('hidden');
+        });
+        notificationCloseBtn.addEventListener('click', hideNotification);
+        borrowForm.addEventListener('submit', handleBorrowSubmit);
+        borrowCancelBtn.addEventListener('click', hideBorrowModal);
+    </script>
+</body>
+</html>
